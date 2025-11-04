@@ -20,6 +20,7 @@
 
 /* Begin PBXFileReference section */
 		08767D6C2EBA4765003968EA /* MatrixDemoEx70 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = MatrixDemoEx70; sourceTree = BUILT_PRODUCTS_DIR; };
+		08767D832EBA48BF003968EA /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -44,6 +45,7 @@
 		08767D632EBA4765003968EA = {
 			isa = PBXGroup;
 			children = (
+				08767D832EBA48BF003968EA /* .gitignore */,
 				08767D6E2EBA4765003968EA /* MatrixDemoEx70 */,
 				08767D6D2EBA4765003968EA /* Products */,
 			);
