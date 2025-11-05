@@ -96,6 +96,7 @@ public:
     
     // Methods
     bool isRectangular() const;
+    Matrix invert() const;
     
     // Operator overload
     Matrix& operator*=(const Matrix& mRight){
@@ -137,7 +138,42 @@ public:
     }
     Matrix operator*(const Matrix& mRight) const {
         return (Matrix(*this) *= mRight);
-    };
+    }
+    Matrix& operator+=(const Matrix& mRight){
+        
+        // Check if the operation is feasible
+        if (rows_ != mRight.rows() || cols_ != mRight.cols()) {
+            throw std::invalid_argument("Impossible to add the matrix, dimensions are incompatible.");
+        }
+        
+        // Addition loop
+        for (size_t r(0); r < rows_; ++r) {
+            for (size_t c(0); c < cols_; ++c) {
+                matrix_[r][c] += mRight(r, c);
+            }
+        }
+        return *this;
+    }
+    Matrix operator+(const Matrix& mRight) const {
+        return Matrix(*this) += mRight;
+    }
+    Matrix& operator-=(const Matrix& mRight){
+        // Check if the operation is feasible
+        if (rows_ != mRight.rows() || cols_ != mRight.cols()) {
+            throw std::invalid_argument("Impossible to add the matrix, dimensions are incompatible.");
+        }
+        
+        // Soustraction loop
+        for (size_t r(0); r < rows_; ++r) {
+            for (size_t c(0); c < cols_; ++c) {
+                matrix_[r][c] -= mRight(r, c);
+            }
+        }
+        return *this;
+    }
+    Matrix operator-(const Matrix& mRigth) const {
+        return Matrix(*this) -= mRigth;
+    }
     bool operator==(const Matrix& mRight) const {
         // Quick checks: dimensions must match
         if (rows_ != mRight.rows_ || cols_ != mRight.cols_) {
@@ -168,6 +204,9 @@ private:
     
 };
 
+// Function prototypes
+Matrix<double> readMatrix();
+
 // Matrix Class Methods
 template <typename T>
 bool Matrix<T>::isRectangular() const {
@@ -181,8 +220,76 @@ bool Matrix<T>::isRectangular() const {
     return true;
 }
 
-// Function prototypes
-Matrix<double> readMatrix();
+template <typename T>
+Matrix<T> Matrix<T>::invert() const {
+    // Control if square matrix
+    if (rows_ != cols_) {
+        throw std::invalid_argument("Matrix is not square.");
+    }
+    
+    // zero matrix invertion
+    if (rows_ == 0) {
+        return Matrix<T>();
+    }
+    
+    // create a working copy
+    Matrix<T> A(*this);
+    
+    size_t n = rows_;
+    // Start with identity as the right-hand side
+    Matrix<T> inv(n, n, T{});
+    for (size_t i = 0; i < n; ++i) {
+        inv(i, i) = T{1};
+    }
+    
+    // Gauss–Jordan elimination with partial pivoting
+    
+    for (size_t col = 0; col < n; ++col) {
+        
+        // 1) Find pivot row
+        size_t pivot = col;
+        T maxAbs = std::abs(A(col, col));
+        for (size_t r = col + 1; r < n; ++r) {
+            T val = std::abs(A(r, col));
+            if (val > maxAbs) {
+                maxAbs = val;
+                pivot = r;
+            }
+        }
+
+        // Singular check
+        if (maxAbs == T{}) {
+            throw std::runtime_error("Matrix is singular and cannot be inverted.");
+        }
+
+        // 2) Swap rows in both A and inv if needed
+        if (pivot != col) {
+            std::swap(A.matrix_[pivot], A.matrix_[col]);
+            std::swap(inv.matrix_[pivot], inv.matrix_[col]);
+        }
+
+        // 3) Normalize pivot row to make the pivot 1
+        const T pivotVal = A(col, col);
+        for (size_t j = 0; j < n; ++j) {
+            A(col, j) /= pivotVal;
+            inv(col, j) /= pivotVal;
+        }
+
+        // 4) Eliminate other rows in this column
+        for (size_t r = 0; r < n; ++r) {
+            if (r == col) continue;
+            const T factor = A(r, col);
+            if (factor != T{}) {
+                for (size_t j = 0; j < n; ++j) {
+                    A(r, j) -= factor * A(col, j);
+                    inv(r, j) -= factor * inv(col, j);
+                }
+            }
+        }
+    }
+
+    return inv;
+}
 
 // Operator overload
 template <typename T>
